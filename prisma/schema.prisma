@@ -1,0 +1,122 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id             String         @id @default(uuid())
+  username       String         @unique
+  password       String
+  name           String
+  role           String         @default("STUDENT") // "STUDENT" or "TEACHER"
+  qrCode         String?        @unique // unique identifier for QR code scanning
+  profilePicture String?
+  mustChangePassword Boolean    @default(false) // Force password change on first login
+  
+  // Relations
+  classroomId    String?
+  classroom      Classroom?     @relation(fields: [classroomId], references: [id])
+  attendances    Attendance[]
+  submissions    Submission[]
+  leaveRequests  LeaveRequest[]
+  leaveMessages  LeaveMessage[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Classroom {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  students  User[]
+  assignments Assignment[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Attendance {
+  id        String   @id @default(uuid())
+  date      DateTime @default(now())
+  status    String   // "PRESENT", "LATE", "ABSENT", "SICK", "LEAVE"
+  
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  
+  createdAt DateTime @default(now())
+}
+
+model Assignment {
+  id             String       @id @default(uuid())
+  title          String
+  description    String?
+  attachmentUrl  String?
+  dueDate        DateTime
+  maxScore       Float        @default(100)
+  
+  // Relations
+  classroomId    String?
+  classroom      Classroom?   @relation(fields: [classroomId], references: [id])
+  submissions    Submission[]
+  
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model Submission {
+  id           String   @id @default(uuid())
+  status       String   @default("PENDING") // "PENDING", "SUBMITTED", "LATE"
+  score        Float?
+  feedback     String?
+  
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+  
+  assignmentId String
+  assignment   Assignment @relation(fields: [assignmentId], references: [id])
+  
+  submittedAt  DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  
+  @@unique([userId, assignmentId])
+}
+
+model LeaveRequest {
+  id        String   @id @default(uuid())
+  reason    String
+  startDate DateTime
+  endDate   DateTime
+  status    String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  
+  studentId String
+  student   User     @relation(fields: [studentId], references: [id])
+  
+  messages  LeaveMessage[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model LeaveMessage {
+  id             String   @id @default(uuid())
+  content        String
+  
+  leaveRequestId String
+  leaveRequest   LeaveRequest @relation(fields: [leaveRequestId], references: [id])
+  
+  senderId       String
+  sender         User     @relation(fields: [senderId], references: [id])
+  
+  createdAt      DateTime @default(now())
+}
+
+model Settings {
+  id              String   @id @default("1")
+  lineNotifyToken String?
+  updatedAt       DateTime @updatedAt
+}

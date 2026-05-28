@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>กำลังพาย้ายไปยังระบบ Next.js...</title>
+    <!-- Redirect ไปยัง localhost:3000 อัตโนมัติ -->
+    <meta http-equiv="refresh" content="2;url=http://localhost:3000" />
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8fafc;
+            color: #334155;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+        }
+        .container {
+            background: white;
+            padding: 3rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            max-width: 500px;
+        }
+        h1 {
+            color: #2563eb;
+            margin-bottom: 1rem;
+        }
+        p {
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #2563eb;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1.5rem;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .btn {
+            display: inline-block;
+            background-color: #2563eb;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+        .btn:hover {
+            background-color: #1d4ed8;
+        }
+        .note {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="loader"></div>
+        <h1>กำลังพาไปที่ระบบ...</h1>
+        <p>คุณกำลังใช้ส่วนเสริม "Go Live" ในการรัน Next.js ซึ่งระบบต้องการการทำงานผ่าน Node.js Server (พอร์ต 3000)</p>
+        <p>เรากำลังนำคุณไปยัง <b>http://localhost:3000</b> โดยอัตโนมัติ</p>
+        <a href="http://localhost:3000" class="btn">คลิกที่นี่หากไม่เปลี่ยนหน้าอัตโนมัติ</a>
+        
+        <div class="note">
+            หมายเหตุ: อย่าลืมว่าคุณต้องรันคำสั่ง <code>npm run dev</code> ใน Terminal ไว้ด้วยนะครับระบบถึงจะทำงานได้
+        </div>
+    </div>
+    <script>
+        // Redirect ด้วย JavaScript อีกชั้นเพื่อความแน่นอน
+        setTimeout(() => {
+            window.location.href = "http://localhost:3000";
+        }, 2000);
+    </script>
+</body>
+</html>
