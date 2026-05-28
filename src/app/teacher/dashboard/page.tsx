@@ -188,11 +188,11 @@ export default async function TeacherDashboard() {
           />
         ) : (
           <div style={{ width: '120px', height: '120px', borderRadius: '50%', backgroundColor: 'var(--primary)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '3rem', fontWeight: 'bold', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
-            {session.user.name.charAt(0)}
+            {session.user.name ? session.user.name.charAt(0) : 'U'}
           </div>
         )}
         <div>
-          <h1 className={styles.title} style={{ margin: '0 0 0.25rem 0' }}>ยินดีต้อนรับ, {session.user.name}</h1>
+          <h1 className={styles.title} style={{ margin: '0 0 0.25rem 0' }}>ยินดีต้อนรับ, {session.user.name || 'คุณครู'}</h1>
           <p className={styles.subtitle} style={{ margin: 0 }}>ภาพรวมของห้องเรียนและการจัดการงาน</p>
         </div>
       </header>
