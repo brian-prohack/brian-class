@@ -54,7 +54,19 @@ export default async function TeacherLeaveDetailPage({ params }: { params: Promi
                 {!leave.student.profilePicture && leave.student.name.charAt(0)}
               </div>
               <div>
-                <h3 style={{ fontSize: '1.25rem', fontWeight: 600 }}>{leave.student.name} ({leave.student.username})</h3>
+                <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginBottom: '0.25rem' }}>
+                  <span style={{ 
+                    padding: '0.2rem 0.4rem', 
+                    borderRadius: '4px', 
+                    fontSize: '0.7rem', 
+                    fontWeight: 600,
+                    backgroundColor: leave.leaveType === 'PERSONAL' ? 'rgba(59, 130, 246, 0.1)' : 'rgba(239, 68, 68, 0.1)',
+                    color: leave.leaveType === 'PERSONAL' ? 'var(--primary)' : 'var(--danger)'
+                  }}>
+                    {leave.leaveType === 'PERSONAL' ? 'ลากิจ' : 'ลาป่วย'}
+                  </span>
+                  <h3 style={{ fontSize: '1.25rem', fontWeight: 600 }}>{leave.student.name} ({leave.student.username})</h3>
+                </div>
                 <p style={{ color: 'var(--text-main)', marginTop: '0.25rem', fontWeight: 500 }}>เหตุผล: {leave.reason}</p>
                 <p style={{ color: 'var(--text-muted)', marginTop: '0.25rem' }}>
                   วันที่ลา: {leave.startDate.toLocaleDateString('th-TH')} - {leave.endDate.toLocaleDateString('th-TH')}
@@ -68,10 +80,10 @@ export default async function TeacherLeaveDetailPage({ params }: { params: Promi
                 borderRadius: '999px', 
                 fontSize: '0.875rem', 
                 fontWeight: 500,
-                backgroundColor: leave.status === 'APPROVED' ? 'rgba(16, 185, 129, 0.1)' : leave.status === 'REJECTED' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(245, 158, 11, 0.1)',
-                color: leave.status === 'APPROVED' ? 'var(--success)' : leave.status === 'REJECTED' ? 'var(--danger)' : 'var(--warning)'
+                backgroundColor: leave.status === 'APPROVED' ? 'rgba(16, 185, 129, 0.1)' : leave.status === 'REJECTED' ? 'rgba(239, 68, 68, 0.1)' : leave.status === 'CANCELED' ? 'rgba(107, 114, 128, 0.1)' : 'rgba(245, 158, 11, 0.1)',
+                color: leave.status === 'APPROVED' ? 'var(--success)' : leave.status === 'REJECTED' ? 'var(--danger)' : leave.status === 'CANCELED' ? 'var(--text-muted)' : 'var(--warning)'
               }}>
-                สถานะ: {leave.status === 'APPROVED' ? 'อนุมัติแล้ว' : leave.status === 'REJECTED' ? 'ไม่อนุมัติ' : 'รอการพิจารณา'}
+                สถานะ: {leave.status === 'APPROVED' ? 'อนุมัติแล้ว' : leave.status === 'REJECTED' ? 'ไม่อนุมัติ' : leave.status === 'CANCELED' ? 'ยกเลิกแล้ว' : 'รอการพิจารณา'}
               </span>
               <LeaveApprovalControls leaveId={leave.id} initialStatus={leave.status} />
             </div>

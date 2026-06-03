@@ -7,6 +7,7 @@ import Link from "next/link";
 import styles from "../../../teacher/assignments/page.module.css";
 
 export default function NewLeaveRequest() {
+  const [leaveType, setLeaveType] = useState("PERSONAL");
   const [reason, setReason] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -21,7 +22,7 @@ export default function NewLeaveRequest() {
       const res = await fetch("/api/leave", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reason, startDate, endDate })
+        body: JSON.stringify({ leaveType, reason, startDate, endDate })
       });
 
       if (res.ok) {
@@ -45,12 +46,40 @@ export default function NewLeaveRequest() {
         <h2 style={{ fontSize: '1.5rem', fontWeight: 600, marginBottom: '1.5rem' }}>ยื่นใบลา</h2>
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           <div>
+            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 500 }}>ประเภทการลา</label>
+            <div style={{ display: 'flex', gap: '2rem' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
+                <input 
+                  type="radio" 
+                  name="leaveType" 
+                  value="PERSONAL" 
+                  checked={leaveType === "PERSONAL"} 
+                  onChange={() => setLeaveType("PERSONAL")}
+                  style={{ width: '1.2rem', height: '1.2rem', accentColor: 'var(--primary)' }}
+                />
+                <span style={{ fontSize: '1.1rem' }}>ลากิจ</span>
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
+                <input 
+                  type="radio" 
+                  name="leaveType" 
+                  value="SICK" 
+                  checked={leaveType === "SICK"} 
+                  onChange={() => setLeaveType("SICK")}
+                  style={{ width: '1.2rem', height: '1.2rem', accentColor: 'var(--primary)' }}
+                />
+                <span style={{ fontSize: '1.1rem' }}>ลาป่วย</span>
+              </label>
+            </div>
+          </div>
+
+          <div>
             <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 500 }}>เหตุผลการลา</label>
             <input 
               type="text" 
               value={reason} 
               onChange={e => setReason(e.target.value)}
-              placeholder="เช่น ลาป่วยเนื่องจากไข้หวัด, ลากิจไปทำธุระครอบครัว"
+              placeholder={leaveType === "PERSONAL" ? "เช่น ไปทำธุระครอบครัว, ติดต่อราชการ" : "เช่น เป็นไข้หวัด, ปวดท้อง"}
               required
               className="input-field"
               style={{ width: '100%' }}

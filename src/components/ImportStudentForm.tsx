@@ -2,13 +2,17 @@
 
 import { useState } from "react";
 import Papa from "papaparse";
-import { Upload } from "lucide-react";
+import { Upload, Plus, Clipboard } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 export default function ImportStudentForm({ classrooms = [] }: { classrooms?: any[] }) {
   const [isUploading, setIsUploading] = useState(false);
   const [selectedClassroomId, setSelectedClassroomId] = useState<string>("");
   const router = useRouter();
+
+  // Manual Add States
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [manualData, setManualData] = useState({ id: "", name: "", password: "" });
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!selectedClassroomId) {
@@ -57,6 +61,43 @@ export default function ImportStudentForm({ classrooms = [] }: { classrooms?: an
         }
       }
     });
+  };
+
+  const handleManualAddSubmit = async () => {
+    if (!manualData.id.trim() || !manualData.name.trim() || !selectedClassroomId) {
+      alert("กรุณากรอกข้อมูลให้ครบถ้วน");
+      return;
+    }
+    
+    setIsUploading(true);
+    try {
+      const response = await fetch("/api/students", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: manualData.id.trim(),
+          name: manualData.name.trim(),
+          password: manualData.password.trim(),
+          classroomId: selectedClassroomId
+        }),
+      });
+      
+      const resData = await response.json();
+      
+      if (response.ok) {
+        alert("เพิ่มนักเรียนสำเร็จ");
+        setShowAddModal(false);
+        setManualData({ id: "", name: "", password: "" });
+        router.refresh();
+      } else {
+        alert(resData.error || "เกิดข้อผิดพลาดในการเพิ่มนักเรียน");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์");
+    } finally {
+      setIsUploading(false);
+    }
   };
 
   const [showPasteModal, setShowPasteModal] = useState(false);
@@ -137,6 +178,14 @@ export default function ImportStudentForm({ classrooms = [] }: { classrooms?: an
     setShowPasteModal(true);
   };
 
+  const openAddModal = () => {
+    if (!selectedClassroomId) {
+      alert("กรุณาเลือกห้องเรียนก่อนเพิ่มนักเรียน");
+      return;
+    }
+    setShowAddModal(true);
+  };
+
   return (
     <>
       <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -157,7 +206,7 @@ export default function ImportStudentForm({ classrooms = [] }: { classrooms?: an
         </button>
         <label className={`btn btn-primary ${!selectedClassroomId ? 'opacity-50 cursor-not-allowed' : ''}`} style={{ cursor: selectedClassroomId ? 'pointer' : 'not-allowed', display: 'inline-flex', gap: '0.5rem' }}>
           <Upload size={18} />
-          {isUploading ? "กำลังนำเข้า..." : "อัปโหลดไฟล์ (CSV)"}
+          <span className="hidden-mobile">{isUploading ? "กำลังนำเข้า..." : "อัปโหลด CSV"}</span>
           <input 
             type="file" 
             accept=".csv" 
@@ -171,10 +220,87 @@ export default function ImportStudentForm({ classrooms = [] }: { classrooms?: an
           className="btn btn-primary" 
           style={{ display: 'inline-flex', gap: '0.5rem', backgroundColor: '#20bf6b', borderColor: '#20bf6b', opacity: selectedClassroomId ? 1 : 0.5, cursor: selectedClassroomId ? 'pointer' : 'not-allowed' }}
           disabled={!selectedClassroomId}
+          title="วางข้อมูลจาก Excel"
         >
-          📋 วางข้อมูลจาก Excel
+          <Clipboard size={18} /> <span className="hidden-mobile">วางข้อมูล</span>
+        </button>
+        <button 
+          onClick={openAddModal} 
+          className="btn btn-primary" 
+          style={{ display: 'inline-flex', gap: '0.5rem', opacity: selectedClassroomId ? 1 : 0.5, cursor: selectedClassroomId ? 'pointer' : 'not-allowed' }}
+          disabled={!selectedClassroomId}
+        >
+          <Plus size={18} /> เพิ่มนักเรียน
         </button>
       </div>
+
+      {showAddModal && (
+        <div style={{
+          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, 
+          backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1000, 
+          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem'
+        }}>
+          <div className="glass-panel" style={{
+            padding: '2rem', width: '100%', maxWidth: '500px'
+          }}>
+            <h3 style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '1.25rem', fontWeight: 600 }}>เพิ่มนักเรียนใหม่ (Manual Add)</h3>
+            
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '1.5rem' }}>
+              <div>
+                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 500, fontSize: '0.875rem' }}>รหัสนักเรียน (Username) *</label>
+                <input 
+                  type="text" 
+                  className="input-field"
+                  placeholder="เช่น s001"
+                  value={manualData.id}
+                  onChange={(e) => setManualData({...manualData, id: e.target.value})}
+                />
+              </div>
+              <div>
+                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 500, fontSize: '0.875rem' }}>ชื่อ-นามสกุล *</label>
+                <input 
+                  type="text" 
+                  className="input-field"
+                  placeholder="เช่น เด็กชาย สมชาย รักเรียน"
+                  value={manualData.name}
+                  onChange={(e) => setManualData({...manualData, name: e.target.value})}
+                />
+              </div>
+              <div>
+                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 500, fontSize: '0.875rem' }}>รหัสผ่าน</label>
+                <input 
+                  type="text" 
+                  className="input-field"
+                  placeholder="เว้นว่างไว้เพื่อใช้รหัสนักเรียนเป็นรหัสผ่าน"
+                  value={manualData.password}
+                  onChange={(e) => setManualData({...manualData, password: e.target.value})}
+                />
+                <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
+                  ถ้าไม่กรอก ระบบจะใช้รหัสนักเรียนเป็นรหัสผ่านตั้งต้น
+                </p>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end' }}>
+              <button 
+                onClick={() => setShowAddModal(false)} 
+                className="btn"
+                style={{ backgroundColor: 'transparent', border: '1px solid var(--border-color)' }}
+                disabled={isUploading}
+              >
+                ยกเลิก
+              </button>
+              <button 
+                onClick={handleManualAddSubmit} 
+                className="btn btn-primary"
+                disabled={isUploading || !manualData.id.trim() || !manualData.name.trim()}
+              >
+                {isUploading ? "กำลังบันทึก..." : "บันทึกข้อมูล"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {showPasteModal && (
         <div style={{

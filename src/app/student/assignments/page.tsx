@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import styles from "../../teacher/dashboard/page.module.css";
 import { CheckCircle, Clock, Download } from "lucide-react";
+import SubmitAssignmentButton from "@/components/SubmitAssignmentButton";
 
 export default async function StudentAssignmentsPage() {
   const session = await getServerSession(authOptions);
@@ -60,6 +61,11 @@ export default async function StudentAssignmentsPage() {
                     </span>
                     <span style={{ fontWeight: 600 }}>คะแนนเต็ม: {sub.assignment.maxScore}</span>
                   </div>
+                  
+                  <SubmitAssignmentButton 
+                    submissionId={sub.id} 
+                    currentAttachment={(sub as any).attachmentUrl} 
+                  />
                 </div>
                 
                 <div style={{ textAlign: 'right' }}>

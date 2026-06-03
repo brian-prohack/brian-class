@@ -25,6 +25,7 @@ model User {
   submissions    Submission[]
   leaveRequests  LeaveRequest[]
   leaveMessages  LeaveMessage[]
+  pushSubscriptions PushSubscription[]
   
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -73,6 +74,7 @@ model Submission {
   status       String   @default("PENDING") // "PENDING", "SUBMITTED", "LATE"
   score        Float?
   feedback     String?
+  attachmentUrl String?
   
   userId       String
   user         User     @relation(fields: [userId], references: [id])
@@ -89,10 +91,11 @@ model Submission {
 
 model LeaveRequest {
   id        String   @id @default(uuid())
+  leaveType String   @default("PERSONAL") // "PERSONAL" (ลากิจ) or "SICK" (ลาป่วย)
   reason    String
   startDate DateTime
   endDate   DateTime
-  status    String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  status    String   @default("PENDING") // PENDING, APPROVED, REJECTED, CANCELED
   
   studentId String
   student   User     @relation(fields: [studentId], references: [id])
@@ -118,5 +121,25 @@ model LeaveMessage {
 model Settings {
   id              String   @id @default("1")
   lineNotifyToken String?
+  vapidPublicKey  String?
+  vapidPrivateKey String?
   updatedAt       DateTime @updatedAt
+}
+
+model PushSubscription {
+  id        String @id @default(uuid())
+  userId    String
+  user      User   @relation(fields: [userId], references: [id])
+  endpoint  String
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+}
+
+model UploadedFile {
+  id        String   @id @default(uuid())
+  filename  String
+  mimetype  String
+  data      Bytes
+  createdAt DateTime @default(now())
 }

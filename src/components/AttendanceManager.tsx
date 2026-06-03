@@ -214,48 +214,106 @@ export default function AttendanceManager({
         </div>
       )}
 
-      <div className="glass-panel">
-        <div className={styles.tableContainer}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th className={styles.th}>รหัสนักเรียน</th>
-                <th className={styles.th}>ชื่อ-นามสกุล</th>
-                <th className={styles.th}>สถานะ (วันนี้)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredStudents.map((student) => {
-                const status = getStatus(student.id);
-                return (
-                  <tr key={student.id} className={styles.tr}>
-                    <td className={styles.td}>{student.username}</td>
-                    <td className={styles.td}>{student.name} {student.classroom ? `(${student.classroom.name})` : ''}</td>
-                    <td className={styles.td}>
-                      <select 
-                        className={styles.statusSelect}
-                        value={status}
-                        onChange={(e) => handleManualCheckIn(student.id, e.target.value)}
-                        style={{
-                          backgroundColor: status === "PRESENT" ? 'rgba(16, 185, 129, 0.1)' : 
-                                           status === "ABSENT" ? 'rgba(239, 68, 68, 0.1)' : 
-                                           status === "LATE" ? 'rgba(245, 158, 11, 0.1)' : 'var(--surface)'
-                        }}
-                      >
-                        <option value="NONE">-- ยังไม่ได้เช็ค --</option>
-                        <option value="PRESENT">มาเรียน (Present)</option>
-                        <option value="LATE">สาย (Late)</option>
-                        <option value="ABSENT">ขาด (Absent)</option>
-                        <option value="SICK">ป่วย (Sick)</option>
-                        <option value="LEAVE">ลากิจ (Leave)</option>
-                      </select>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1rem' }}>
+        {filteredStudents.map((student) => {
+          const status = getStatus(student.id);
+          
+          return (
+            <div key={student.id} className="glass-panel" style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                <div>
+                  <h3 style={{ fontWeight: 600, fontSize: '1.1rem', marginBottom: '0.25rem' }}>{student.name}</h3>
+                  <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>
+                    รหัส: {student.username}
+                    {student.classroom ? ` • ${student.classroom.name}` : ''}
+                  </p>
+                </div>
+                <div style={{ 
+                  width: '40px', height: '40px', 
+                  borderRadius: '50%', 
+                  backgroundColor: 'var(--border-color)', 
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  fontWeight: 'bold', color: 'var(--text-muted)'
+                }}>
+                  {student.name.charAt(0)}
+                </div>
+              </div>
+              
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: 'auto' }}>
+                <button 
+                  onClick={() => handleManualCheckIn(student.id, "PRESENT")}
+                  style={{
+                    flex: '1 1 calc(33% - 0.5rem)',
+                    padding: '0.5rem', borderRadius: 'var(--radius-sm)', fontSize: '0.875rem', fontWeight: 500,
+                    border: '1px solid',
+                    borderColor: status === "PRESENT" ? 'var(--success)' : 'var(--border-color)',
+                    backgroundColor: status === "PRESENT" ? 'rgba(16, 185, 129, 0.1)' : 'var(--surface)',
+                    color: status === "PRESENT" ? 'var(--success)' : 'var(--text-main)',
+                    transition: 'all 0.2s'
+                  }}
+                >
+                  มาเรียน
+                </button>
+                <button 
+                  onClick={() => handleManualCheckIn(student.id, "LATE")}
+                  style={{
+                    flex: '1 1 calc(33% - 0.5rem)',
+                    padding: '0.5rem', borderRadius: 'var(--radius-sm)', fontSize: '0.875rem', fontWeight: 500,
+                    border: '1px solid',
+                    borderColor: status === "LATE" ? 'var(--warning)' : 'var(--border-color)',
+                    backgroundColor: status === "LATE" ? 'rgba(245, 158, 11, 0.1)' : 'var(--surface)',
+                    color: status === "LATE" ? 'var(--warning)' : 'var(--text-main)',
+                    transition: 'all 0.2s'
+                  }}
+                >
+                  สาย
+                </button>
+                <button 
+                  onClick={() => handleManualCheckIn(student.id, "ABSENT")}
+                  style={{
+                    flex: '1 1 calc(33% - 0.5rem)',
+                    padding: '0.5rem', borderRadius: 'var(--radius-sm)', fontSize: '0.875rem', fontWeight: 500,
+                    border: '1px solid',
+                    borderColor: status === "ABSENT" ? 'var(--danger)' : 'var(--border-color)',
+                    backgroundColor: status === "ABSENT" ? 'rgba(239, 68, 68, 0.1)' : 'var(--surface)',
+                    color: status === "ABSENT" ? 'var(--danger)' : 'var(--text-main)',
+                    transition: 'all 0.2s'
+                  }}
+                >
+                  ขาด
+                </button>
+                <button 
+                  onClick={() => handleManualCheckIn(student.id, "SICK")}
+                  style={{
+                    flex: '1 1 calc(50% - 0.5rem)',
+                    padding: '0.5rem', borderRadius: 'var(--radius-sm)', fontSize: '0.875rem', fontWeight: 500,
+                    border: '1px solid',
+                    borderColor: status === "SICK" ? 'var(--primary)' : 'var(--border-color)',
+                    backgroundColor: status === "SICK" ? 'rgba(79, 70, 229, 0.1)' : 'var(--surface)',
+                    color: status === "SICK" ? 'var(--primary)' : 'var(--text-main)',
+                    transition: 'all 0.2s'
+                  }}
+                >
+                  ป่วย
+                </button>
+                <button 
+                  onClick={() => handleManualCheckIn(student.id, "LEAVE")}
+                  style={{
+                    flex: '1 1 calc(50% - 0.5rem)',
+                    padding: '0.5rem', borderRadius: 'var(--radius-sm)', fontSize: '0.875rem', fontWeight: 500,
+                    border: '1px solid',
+                    borderColor: status === "LEAVE" ? '#8B5CF6' : 'var(--border-color)',
+                    backgroundColor: status === "LEAVE" ? 'rgba(139, 92, 246, 0.1)' : 'var(--surface)',
+                    color: status === "LEAVE" ? '#8B5CF6' : 'var(--text-main)',
+                    transition: 'all 0.2s'
+                  }}
+                >
+                  ลากิจ
+                </button>
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

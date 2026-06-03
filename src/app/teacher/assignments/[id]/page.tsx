@@ -6,6 +6,7 @@ import styles from "../page.module.css";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle, Download } from "lucide-react";
 import GradingForm from "@/components/GradingForm";
+import CancelAssignmentButton from "@/components/CancelAssignmentButton";
 
 export default async function AssignmentDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession(authOptions);
@@ -40,6 +41,7 @@ export default async function AssignmentDetailPage({ params }: { params: Promise
     feedback: sub.feedback,
     userName: sub.user.name,
     userUsername: sub.user.username,
+    attachmentUrl: sub.attachmentUrl,
   }));
 
   return (
@@ -61,7 +63,8 @@ export default async function AssignmentDetailPage({ params }: { params: Promise
         </div>
         <div style={{ textAlign: 'right' }}>
           <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>คะแนนเต็ม</div>
-          <div style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--primary)' }}>{assignment.maxScore}</div>
+          <div style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--primary)', marginBottom: '1rem' }}>{assignment.maxScore}</div>
+          <CancelAssignmentButton assignmentId={assignment.id} />
         </div>
       </div>
 

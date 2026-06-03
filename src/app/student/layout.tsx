@@ -19,10 +19,10 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
   const { data: session } = useSession();
 
   const navItems = [
-    { name: "แดชบอร์ด", href: "/student/dashboard", icon: <LayoutDashboard size={20} /> },
-    { name: "สแกนเช็คชื่อ", href: "/student/scan", icon: <Camera size={20} /> },
-    { name: "งานของฉัน", href: "/student/assignments", icon: <FileText size={20} /> },
-    { name: "ลากิจ/ลาป่วย", href: "/student/leave", icon: <MessageSquare size={20} /> },
+    { name: "แดชบอร์ด", href: "/student/dashboard", icon: <LayoutDashboard size={24} /> },
+    { name: "สแกนเช็คชื่อ", href: "/student/scan", icon: <Camera size={24} /> },
+    { name: "งานของฉัน", href: "/student/assignments", icon: <FileText size={24} /> },
+    { name: "ลากิจ/ลาป่วย", href: "/student/leave", icon: <MessageSquare size={24} /> },
   ];
 
   if (session?.user?.mustChangePassword) {

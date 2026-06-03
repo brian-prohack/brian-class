@@ -1,9 +1,7 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import crypto from "crypto";
-import fs from "fs/promises";
-import path from "path";
+import { prisma } from "@/lib/prisma";
 
 export async function POST(request: Request) {
   try {
@@ -23,23 +21,20 @@ export async function POST(request: Request) {
     const buffer = Buffer.from(bytes);
 
     // Create unique filename
-    const ext = file.name.split('.').pop() || '';
-    const filename = `${Date.now()}-${crypto.randomBytes(4).toString('hex')}.${ext}`;
+    const filename = file.name;
+    const mimetype = file.type || "application/octet-stream";
 
-    // Upload to local public directory
-    const uploadDir = path.join(process.cwd(), "public", "uploads");
-    
-    try {
-      await fs.mkdir(uploadDir, { recursive: true });
-    } catch (e) {
-      console.error("Error creating uploads directory", e);
-    }
-
-    const filePath = path.join(uploadDir, filename);
-    await fs.writeFile(filePath, buffer);
+    // Save to Database
+    const savedFile = await prisma.uploadedFile.create({
+      data: {
+        filename,
+        mimetype,
+        data: buffer
+      }
+    });
 
     // Public URL
-    const publicUrl = `/uploads/${filename}`;
+    const publicUrl = `/api/files/${savedFile.id}`;
 
     return NextResponse.json({ url: publicUrl });
 

@@ -41,7 +41,19 @@ export default async function LeaveRequestsPage() {
               <Link key={leave.id} href={`/student/leave/${leave.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
                 <div style={{ padding: '1.5rem', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: 'var(--surface)', transition: 'transform 0.2s' }}>
                   <div>
-                    <h3 style={{ fontWeight: 600, fontSize: '1.125rem', marginBottom: '0.5rem' }}>{leave.reason}</h3>
+                    <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginBottom: '0.5rem' }}>
+                      <span style={{ 
+                        padding: '0.25rem 0.5rem', 
+                        borderRadius: '6px', 
+                        fontSize: '0.75rem', 
+                        fontWeight: 600,
+                        backgroundColor: leave.leaveType === 'PERSONAL' ? 'rgba(59, 130, 246, 0.1)' : 'rgba(239, 68, 68, 0.1)',
+                        color: leave.leaveType === 'PERSONAL' ? 'var(--primary)' : 'var(--danger)'
+                      }}>
+                        {leave.leaveType === 'PERSONAL' ? 'ลากิจ' : 'ลาป่วย'}
+                      </span>
+                      <h3 style={{ fontWeight: 600, fontSize: '1.125rem' }}>{leave.reason}</h3>
+                    </div>
                     <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
                       วันที่ลา: {leave.startDate.toLocaleDateString('th-TH')} - {leave.endDate.toLocaleDateString('th-TH')}
                     </p>
@@ -52,10 +64,10 @@ export default async function LeaveRequestsPage() {
                       borderRadius: '999px', 
                       fontSize: '0.875rem', 
                       fontWeight: 500,
-                      backgroundColor: leave.status === 'APPROVED' ? 'rgba(16, 185, 129, 0.1)' : leave.status === 'REJECTED' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(245, 158, 11, 0.1)',
-                      color: leave.status === 'APPROVED' ? 'var(--success)' : leave.status === 'REJECTED' ? 'var(--danger)' : 'var(--warning)'
+                      backgroundColor: leave.status === 'APPROVED' ? 'rgba(16, 185, 129, 0.1)' : leave.status === 'REJECTED' ? 'rgba(239, 68, 68, 0.1)' : leave.status === 'CANCELED' ? 'rgba(107, 114, 128, 0.1)' : 'rgba(245, 158, 11, 0.1)',
+                      color: leave.status === 'APPROVED' ? 'var(--success)' : leave.status === 'REJECTED' ? 'var(--danger)' : leave.status === 'CANCELED' ? 'var(--text-muted)' : 'var(--warning)'
                     }}>
-                      {leave.status === 'APPROVED' ? 'อนุมัติแล้ว' : leave.status === 'REJECTED' ? 'ไม่อนุมัติ' : 'รอการอนุมัติ'}
+                      {leave.status === 'APPROVED' ? 'อนุมัติแล้ว' : leave.status === 'REJECTED' ? 'ไม่อนุมัติ' : leave.status === 'CANCELED' ? 'ยกเลิกแล้ว' : 'รอการพิจารณา'}
                     </span>
                     <MessageSquare size={20} style={{ color: 'var(--primary)' }} />
                   </div>

@@ -12,6 +12,7 @@ type Submission = {
   feedback: string | null;
   userName: string;
   userUsername: string;
+  attachmentUrl?: string | null;
 };
 
 export default function GradingForm({ submissions, maxScore }: { submissions: Submission[], maxScore: number }) {
@@ -80,6 +81,7 @@ export default function GradingForm({ submissions, maxScore }: { submissions: Su
             <th style={{ padding: '1rem', borderBottom: '2px solid var(--border-color)', color: 'var(--text-muted)' }}>สถานะ</th>
             <th style={{ padding: '1rem', borderBottom: '2px solid var(--border-color)', color: 'var(--text-muted)', width: '150px' }}>คะแนน</th>
             <th style={{ padding: '1rem', borderBottom: '2px solid var(--border-color)', color: 'var(--text-muted)' }}>คำติชม</th>
+            <th style={{ padding: '1rem', borderBottom: '2px solid var(--border-color)', color: 'var(--text-muted)' }}>ไฟล์แนบ</th>
             <th style={{ padding: '1rem', borderBottom: '2px solid var(--border-color)', color: 'var(--text-muted)' }}>จัดการ</th>
           </tr>
         </thead>
@@ -134,6 +136,15 @@ export default function GradingForm({ submissions, maxScore }: { submissions: Su
                       color: 'var(--text-main)'
                     }}
                   />
+                </td>
+                <td style={{ padding: '1rem' }}>
+                  {sub.attachmentUrl ? (
+                    <a href={sub.attachmentUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary)', textDecoration: 'underline', fontSize: '0.875rem' }}>
+                      ดูไฟล์
+                    </a>
+                  ) : (
+                    <span style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>ไม่มีไฟล์</span>
+                  )}
                 </td>
                 <td style={{ padding: '1rem' }}>
                   <button 

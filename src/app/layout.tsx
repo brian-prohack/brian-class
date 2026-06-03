@@ -1,17 +1,13 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Prompt } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 import PWARegistration from "@/components/PWARegistration";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const prompt = Prompt({
+  weight: ['300', '400', '500', '600', '700'],
+  subsets: ["latin", "thai"],
+  variable: "--font-prompt",
 });
 
 export const metadata: Metadata = {
@@ -28,7 +24,7 @@ export default function RootLayout({
   return (
     <html
       lang="th"
-      className={`${geistSans.variable} ${geistMono.variable}`}
+      className={`${prompt.variable}`}
     >
       <head>
         <meta name="theme-color" content="#3867d6" />

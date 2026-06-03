@@ -105,7 +105,7 @@ export default async function TeacherDashboard() {
   for (let i = 0; i < 7; i++) {
     const d = new Date(sevenDaysAgo);
     d.setDate(d.getDate() + i);
-    last7Days.push(d.toLocaleDateString('th-TH', { month: 'short', day: 'numeric' }));
+    last7Days.push(d.toLocaleDateString('th-TH', { month: 'short', day: 'numeric', timeZone: 'Asia/Bangkok' }));
   }
 
   // Group attendance by room and date
@@ -117,7 +117,7 @@ export default async function TeacherDashboard() {
     last7Days.forEach(date => { dateCounts[date] = 0; });
     
     roomAttendances.forEach(a => {
-      const d = new Date(a.date).toLocaleDateString('th-TH', { month: 'short', day: 'numeric' });
+      const d = new Date(a.date).toLocaleDateString('th-TH', { month: 'short', day: 'numeric', timeZone: 'Asia/Bangkok' });
       if (dateCounts[d] !== undefined) {
         dateCounts[d]++;
       }
@@ -297,7 +297,7 @@ export default async function TeacherDashboard() {
                           ({record.user.classroom?.name || 'ไม่มีห้อง'})
                         </span>
                       </div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{new Date(record.createdAt).toLocaleString('th-TH')}</div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{new Date(record.createdAt).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' })}</div>
                     </div>
                     <div style={{ 
                       fontSize: '0.75rem', 

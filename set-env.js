@@ -6,7 +6,8 @@ const envs = {
   NEXT_PUBLIC_SUPABASE_URL: "https://vtmfkiuiuzrcmycsacln.supabase.co",
   NEXT_PUBLIC_SUPABASE_ANON_KEY: "sb_publishable_pVZoOiGn2CbyixcxnXWUlw_G00DswrW",
   NEXTAUTH_URL: "https://brian-class.vercel.app",
-  NEXTAUTH_SECRET: "my-super-secret-key-1234567890"
+  NEXTAUTH_SECRET: "my-super-secret-key-1234567890",
+  TZ: "Asia/Bangkok"
 };
 
 for (const [key, value] of Object.entries(envs)) {

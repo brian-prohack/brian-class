@@ -6,6 +6,7 @@ import styles from "./page.module.css";
 import CreateAssignmentForm from "@/components/CreateAssignmentForm";
 import Link from "next/link";
 import { Calendar, CheckCircle } from "lucide-react";
+import CancelAssignmentButton from "@/components/CancelAssignmentButton";
 
 export default async function AssignmentsPage() {
   const session = await getServerSession(authOptions);
@@ -61,10 +62,12 @@ export default async function AssignmentsPage() {
                   </div>
                 </div>
                 <div>
-                  {/* Link to view submissions detail */}
-                  <Link href={`/teacher/assignments/${assignment.id}`} className="btn btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.875rem' }}>
-                    ตรวจงาน
-                  </Link>
+                  <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
+                    <Link href={`/teacher/assignments/${assignment.id}`} className="btn btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.875rem' }}>
+                      ตรวจงาน
+                    </Link>
+                    <CancelAssignmentButton assignmentId={assignment.id} />
+                  </div>
                 </div>
               </div>
             ))

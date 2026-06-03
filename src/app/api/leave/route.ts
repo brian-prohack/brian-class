@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { sendPushToTeachers } from "@/lib/push";
 
 export async function GET(request: Request) {
   try {
@@ -35,16 +36,33 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { reason, startDate, endDate } = await request.json();
+    const { leaveType, reason, startDate, endDate } = await request.json();
 
     const leaveRequest = await prisma.leaveRequest.create({
       data: {
         studentId: session.user.id,
+        leaveType: leaveType || "PERSONAL",
         reason,
         startDate: new Date(startDate),
         endDate: new Date(endDate),
       }
     });
+
+    // Send LINE Notify
+    const leaveTypeName = leaveRequest.leaveType === "PERSONAL" ? "ลากิจ" : "ลาป่วย";
+    const startStr = leaveRequest.startDate.toLocaleDateString('th-TH');
+    const endStr = leaveRequest.endDate.toLocaleDateString('th-TH');
+    const dateStr = startStr === endStr ? startStr : `${startStr} - ${endStr}`;
+    
+    await sendPushToTeachers(`
+🔔 มีนักเรียนยื่นใบลาใหม่!
+
+👤 นักเรียน: ${session.user.name}
+ประเภท: ${leaveTypeName}
+เหตุผล: ${reason}
+วันที่: ${dateStr}
+
+คุณครูสามารถเข้าไปตรวจสอบและอนุมัติได้ในระบบครับ`);
 
     return NextResponse.json(leaveRequest);
   } catch (error) {
