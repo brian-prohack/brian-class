@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Search } from "lucide-react";
 import styles from "../app/teacher/assignments/page.module.css"; // Reuse table styles
 
 type Submission = {
@@ -21,6 +22,12 @@ export default function GradingForm({ submissions, maxScore }: { submissions: Su
   // Local state to track edits before saving
   const [edits, setEdits] = useState<Record<string, { score: string, feedback: string }>>({});
   const [saving, setSaving] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const filteredSubmissions = submissions.filter(sub => 
+    sub.userName.toLowerCase().includes(searchQuery.toLowerCase()) || 
+    sub.userUsername.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   const handleEdit = (id: string, field: 'score' | 'feedback', value: string) => {
     setEdits(prev => ({
@@ -72,21 +79,43 @@ export default function GradingForm({ submissions, maxScore }: { submissions: Su
   };
 
   return (
-    <div style={{ overflowX: 'auto' }}>
-      <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-        <thead>
-          <tr>
-            <th style={{ padding: '1rem', borderBottom: '2px solid var(--border-color)', color: 'var(--text-muted)' }}>รหัสนักเรียน</th>
-            <th style={{ padding: '1rem', borderBottom: '2px solid var(--border-color)', color: 'var(--text-muted)' }}>ชื่อ-นามสกุล</th>
-            <th style={{ padding: '1rem', borderBottom: '2px solid var(--border-color)', color: 'var(--text-muted)' }}>สถานะ</th>
-            <th style={{ padding: '1rem', borderBottom: '2px solid var(--border-color)', color: 'var(--text-muted)', width: '150px' }}>คะแนน</th>
-            <th style={{ padding: '1rem', borderBottom: '2px solid var(--border-color)', color: 'var(--text-muted)' }}>คำติชม</th>
-            <th style={{ padding: '1rem', borderBottom: '2px solid var(--border-color)', color: 'var(--text-muted)' }}>ไฟล์แนบ</th>
-            <th style={{ padding: '1rem', borderBottom: '2px solid var(--border-color)', color: 'var(--text-muted)' }}>จัดการ</th>
-          </tr>
-        </thead>
-        <tbody>
-          {submissions.map((sub) => {
+    <div>
+      <div style={{ marginBottom: '1rem', position: 'relative', maxWidth: '350px' }}>
+        <input
+          type="text"
+          placeholder="ค้นหาชื่อ หรือ รหัสนักเรียน..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          style={{
+            width: '100%',
+            padding: '0.75rem 1rem 0.75rem 2.5rem',
+            border: '1px solid var(--border-color)',
+            borderRadius: 'var(--radius-md)',
+            backgroundColor: 'var(--surface)',
+            color: 'var(--text-main)'
+          }}
+        />
+        <Search 
+          size={18} 
+          style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} 
+        />
+      </div>
+      
+      <div style={{ overflowX: 'auto' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+          <thead>
+            <tr>
+              <th style={{ padding: '1rem', borderBottom: '2px solid var(--border-color)', color: 'var(--text-muted)' }}>รหัสนักเรียน</th>
+              <th style={{ padding: '1rem', borderBottom: '2px solid var(--border-color)', color: 'var(--text-muted)' }}>ชื่อ-นามสกุล</th>
+              <th style={{ padding: '1rem', borderBottom: '2px solid var(--border-color)', color: 'var(--text-muted)' }}>สถานะ</th>
+              <th style={{ padding: '1rem', borderBottom: '2px solid var(--border-color)', color: 'var(--text-muted)', width: '150px' }}>คะแนน</th>
+              <th style={{ padding: '1rem', borderBottom: '2px solid var(--border-color)', color: 'var(--text-muted)' }}>คำติชม</th>
+              <th style={{ padding: '1rem', borderBottom: '2px solid var(--border-color)', color: 'var(--text-muted)' }}>ไฟล์แนบ</th>
+              <th style={{ padding: '1rem', borderBottom: '2px solid var(--border-color)', color: 'var(--text-muted)' }}>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filteredSubmissions.map((sub) => {
             const currentEdit = edits[sub.id];
             const displayScore = currentEdit?.score !== undefined ? currentEdit.score : (sub.score !== null ? sub.score.toString() : "");
             const displayFeedback = currentEdit?.feedback !== undefined ? currentEdit.feedback : (sub.feedback || "");
@@ -159,8 +188,9 @@ export default function GradingForm({ submissions, maxScore }: { submissions: Su
               </tr>
             );
           })}
-        </tbody>
-      </table>
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
