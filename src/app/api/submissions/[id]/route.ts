@@ -32,7 +32,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       data: {
         attachmentUrl,
         status: "SUBMITTED",
-        submittedAt: new Date()
+        submittedAt: new Date(),
+        score: null,
+        feedback: null
       }
     });
 

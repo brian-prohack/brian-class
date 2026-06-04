@@ -77,12 +77,12 @@ export default async function StudentAssignmentsPage() {
                     borderRadius: '99px',
                     fontWeight: 600,
                     fontSize: '0.875rem',
-                    backgroundColor: sub.status === "SUBMITTED" ? 'rgba(16, 185, 129, 0.1)' : 'rgba(245, 158, 11, 0.1)',
-                    color: sub.status === "SUBMITTED" ? 'var(--success)' : 'var(--warning)',
+                    backgroundColor: sub.status === "SUBMITTED" ? 'rgba(16, 185, 129, 0.1)' : (sub.attachmentUrl ? 'rgba(239, 68, 68, 0.1)' : 'rgba(245, 158, 11, 0.1)'),
+                    color: sub.status === "SUBMITTED" ? 'var(--success)' : (sub.attachmentUrl ? 'var(--danger, #ef4444)' : 'var(--warning)'),
                     marginBottom: '1rem'
                   }}>
                     {sub.status === "SUBMITTED" ? <CheckCircle size={16} /> : <Clock size={16} />}
-                    {sub.status === "SUBMITTED" ? "ส่งแล้ว/ตรวจแล้ว" : "ค้างส่ง"}
+                    {sub.status === "SUBMITTED" ? "ส่งแล้ว/ตรวจแล้ว" : (sub.attachmentUrl ? "ให้แก้ไขส่งใหม่" : "ค้างส่ง")}
                   </div>
 
                   {sub.score !== null && (
